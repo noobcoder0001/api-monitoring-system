@@ -10,10 +10,15 @@ cron.schedule("*/5 * * * *",async ()=>{
     const monitors =await Monitor.find();
     for(const monitor of monitors){
         const result=await checkurl(monitor.url);
-        if(!result.success){
+        if(!result.success && !monitor.lastalertsent){
             await sendEmail("website down alert",
                 `${monitor.name} is down \nURL:${monitor.url}`
-            )
+            );
+            monitor.lastalertsent=true;
+            await monitor.save();
+        }else if(result.success && monitor.lastalertsent){
+            monitor.lastalertsent=false;
+            await monitor.save();
         }
         await Monitorlog.create({ 
             monitorId:monitor._id,
@@ -23,6 +28,8 @@ cron.schedule("*/5 * * * *",async ()=>{
 
         });
         console.log(`checked:${monitor.name}`);
+
+
     }}catch(error){
         console.log("cron error",error.message);
     }
