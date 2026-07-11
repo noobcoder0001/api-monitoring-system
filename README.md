@@ -171,7 +171,4 @@ GET /api/monitor/:id/stats
 
 Indra Mohan Singh
 
-GitHub: https://github.com/noobcoder0001
 
-```
-```
